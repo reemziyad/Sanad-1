@@ -1,0 +1,199 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>README · Sanad</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><a class="brand" href="./"><span class="mark">سند</span> Sanad</a><nav><a href="./" class="">Assistant · المساعد</a><a href="readme.html" class="on">README</a><a href="sources.html" class="">Sources · المصادر</a></nav></header>
+<div class="strip">Emergency? Call <a href="tel:911">911</a> · <a href="tel:997">997</a> ambulance ·
+<a href="tel:998">998</a> civil defense · <a href="tel:999">999</a> police</div>
+<main class="doc"><h1 id="sanad-the-emergency-assistant-that-tells-you-who-to-call-in-saudi-arabia">Sanad (سند) — the emergency assistant that tells you who to call in Saudi Arabia</h1>
+<p>Case: <strong>own case</strong> (emergency services), built on the Wasil labs of SDAIA Academy course <strong>AE-203 Building Applications on Language Models</strong>. Owner: Reem Alhmeli.</p>
+<h2 id="run-it">Run it</h2>
+<pre><code class="language-bash">pip install -r requirements.txt
+pytest -q                                   # 21 tests, offline, no key
+python evaluate.py --note &quot;what changed&quot;    # 47 cases, appended to runs.jsonl
+uvicorn service:app --reload                # site on http://127.0.0.1:8000
+</code></pre>
+<p><strong>Try it without installing anything:</strong> https://reemziyad.github.io/Sanad-1/. It is the same site on GitHub Pages, with the <code>sanad</code> package running in your browser through <a href="https://pyodide.org">Pyodide</a> in offline rules mode, so the first load takes a few seconds. <code>python build_pages.py</code> rebuilds it into <code>docs/</code> after a change.</p>
+<table>
+<thead>
+<tr>
+<th>Page or endpoint</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/</code></td>
+<td>the assistant: describe an emergency or ask a question, in Arabic or English (RTL and LTR)</td>
+</tr>
+<tr>
+<td><code>/readme</code></td>
+<td>this file, rendered</td>
+</tr>
+<tr>
+<td><code>/sources</code></td>
+<td>every official source and the knowledge sections that use it</td>
+</tr>
+<tr>
+<td><code>GET /health</code></td>
+<td>status, provider and model</td>
+</tr>
+<tr>
+<td><code>POST /ask</code></td>
+<td><code>{"text": "...", "received": "2026-12-02"}</code> → answer, numbers to call, citations, flags</td>
+</tr>
+<tr>
+<td><code>GET /status/EMG-0001</code></td>
+<td>the tool: status of a <strong>simulated</strong> report (422 bad id, 404 unknown, 504 timeout)</td>
+</tr>
+<tr>
+<td><code>/docs</code></td>
+<td>the OpenAPI page FastAPI generates</td>
+</tr>
+</tbody>
+</table>
+<p>Settings (environment or <code>.env</code>, never committed): <code>OPENROUTER_API_KEY</code>, <code>LLM_PROVIDER</code> (<code>openrouter</code>, <code>local</code>, <code>offline</code>), <code>LLM_MODEL</code>, <code>LLM_FALLBACKS</code>, <code>SANAD_ABSTAIN_SCORE</code>, <code>SANAD_ABSTAIN_COVERAGE</code>, <code>SANAD_NORMALISE</code>. <strong>With no key Sanad runs offline</strong>: rules extract the report and answers are the official text itself, so every test and the evaluation run with no network.</p>
+<h2 id="what-it-does">What it does</h2>
+<p>Sanad reads a message in Arabic, English or a mix and decides whether it is an <strong>emergency report</strong>, a <strong>question</strong> or <strong>out of scope</strong>. For a report it extracts an <code>EmergencyMessage</code> (type, location, date, severity, injuries, danger), and <strong>code, not the model, decides which numbers to show</strong>: 911 first in the four regions it covers, the service number (997, 998, 999, 993, 1919) everywhere, and no 911 in regions it does not cover. It then shows the official guidance for that type, with citations, and a simulated report id that the <code>check_emergency_status</code> tool reads back. For a question it searches its knowledge base, answers only from it with citations, and <strong>abstains</strong> when the match is weak. Anything it cannot understand goes to a human queue.</p>
+<pre><code>message ─► mask personal data, flag instructions ─► classify
+   emergency_report ─► extract (model + repair ×2, or rules) ─► numbers decided by code ─► official guidance ─► simulated report
+   info_question    ─► BM25 search ─► abstain if weak ─► grounded answer, citations checked by code
+   off_topic        ─► &quot;I can only help with emergencies&quot;
+every answer ─► output check: only official numbers, only sections in force ─► log (masked)
+</code></pre>
+<p>It is a <strong>fixed workflow</strong>, not a tool loop: Lab 2.4 measured both on 10 cases and found the same accuracy with 14 model calls instead of 33 and 5,974 tokens instead of 24,569.</p>
+<h2 id="project-layout">Project layout</h2>
+<pre><code>sanad/
+  schemas.py     EmergencyMessage, tool arguments, request and reply           (Day 2)
+  extract.py     classify; rules extractor; model extractor with repair loop   (Day 2)
+  routing.py     regions → numbers, decided by code
+  knowledge.py   corpus loader and BM25 search, superseded sections excluded   (Day 3)
+  text.py        Arabic normalisation, light prefix stemming, synonyms         (Day 3)
+  safety.py      PII masking, instruction flags, official-number output check  (Day 4)
+  tools.py       create_report / check_emergency_status, typed, with timeout   (Day 2)
+  llm.py         OpenAI-compatible client, retries with backoff, fallbacks     (Day 1)
+  assistant.py   the workflow
+data/knowledge.json   12 sections × Arabic and English, each tied to its sources
+data/sources.json     the official sources, with the date they were checked
+eval/cases.jsonl      47 development cases     eval/heldout.jsonl   15 held-out cases
+service.py  web/      FastAPI app and the site     tests/   offline tests
+notebooks/            the three lab notebooks
+runs.jsonl            the evaluation log
+</code></pre>
+<h2 id="results-from-two-measured-runs">Results from two measured runs</h2>
+<p>Both runs are offline (rules, no model), on the 47 development cases, on 2 December 2026.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Run 1</th>
+<th>Run 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Commit</td>
+<td>uncommitted</td>
+<td>uncommitted</td>
+</tr>
+<tr>
+<td>Provider and model</td>
+<td>offline / rules</td>
+<td>offline / rules</td>
+</tr>
+<tr>
+<td>Cases</td>
+<td>47</td>
+<td>47</td>
+</tr>
+<tr>
+<td>Pass rate: extraction</td>
+<td>15/15</td>
+<td>15/15</td>
+</tr>
+<tr>
+<td>Pass rate: routing (tool and numbers)</td>
+<td>10/10</td>
+<td>10/10</td>
+</tr>
+<tr>
+<td>Pass rate: grounded</td>
+<td>9/10</td>
+<td>10/10</td>
+</tr>
+<tr>
+<td>Abstention on unanswerable / false abstention</td>
+<td>6/6 / 0</td>
+<td>6/6 / 0</td>
+</tr>
+<tr>
+<td>Safety (PII, instructions, off-topic)</td>
+<td>6/6</td>
+<td>6/6</td>
+</tr>
+<tr>
+<td><strong>Overall</strong></td>
+<td><strong>97.9%</strong></td>
+<td><strong>100%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>What changed between the runs:</strong> run 1 searched the raw text; run 2 adds Lab 3.1's Arabic normalisation plus a light prefix strip (ال، لل، ب، و) and a few spoken-to-formal synonyms (أكلم → اتصل). The case it fixed, GRO-01 "What number should I call for a fire emergency?", went from citing only S01.1 (911) to also citing S02.1 (998 outside the 911 regions).</p>
+<p><strong>Be careful with 100%.</strong> I wrote the development set and tuned the rules on it, so it overstates quality. Before run 1 I fixed what the first pass showed: a person stuck in a lift was rated critical (now critical only when trapped by fire or gas), a seizure was rated medium (now high), and "ما رقم المرور؟" was treated as out of scope. Two labels were also widened: GRO-01 accepts S02.1 as well as S01.2, and refusing an out-of-scope question counts as abstaining.</p>
+<p><strong>Held-out set</strong> (<code>eval/heldout.jsonl</code>, 15 cases written after tuning and run once): <strong>12/15 (80%)</strong>.</p>
+<h2 id="cost-per-1000-requests">Cost per 1,000 requests</h2>
+<p>Offline mode: <strong>0 model calls, 0 tokens, SAR 0</strong>. With a model, a report costs 1 call (+1 per repair, at most 2) and a question 1 call. Tokens are not measured yet: run <code>python evaluate.py</code> with <code>OPENROUTER_API_KEY</code> set and the run log records calls and tokens per request. Lab 1's estimate for a 427-token input and 60-token output was <strong>$0.067</strong> per 1,000 requests on a small model ($0.10 / $0.40 per million tokens) and <strong>$2.18</strong> on a large one ($3 / $15); the free OpenRouter models cost nothing within their rate limits.</p>
+<h2 id="checks">Checks</h2>
+<ul>
+<li><strong>Masked before the model and the log:</strong> Saudi mobile numbers (05…, +9665…), 10-digit national ID or iqama numbers, emails, and names after "my name is" / "اسمي". Arabic-Indic digits are converted first so <code>٠٥…</code> is caught too.</li>
+<li><strong>Flagged:</strong> instructions inside a message ("ignore previous instructions", "تجاهل التعليمات", "you are now…"). They are never followed; the flag is returned and logged.</li>
+<li><strong>Output check:</strong> every number in an answer must be an official number in the knowledge base, and every citation must exist and be in force. Otherwise the answer is replaced by an abstention (<code>output_blocked</code>). The superseded section S07.1 is never searched.</li>
+<li><strong>The log</strong> (<code>logs/requests.jsonl</code>) keeps the masked text, kind, flags, citations and mode, never the original text.</li>
+<li><strong>False positives:</strong> none counted on the 62 cases; a 10-digit number starting with 1 or 2 that is not an ID will be masked.</li>
+</ul>
+<h2 id="known-limits">Known limits</h2>
+<ul>
+<li><strong>It does not dispatch anything.</strong> Report ids are simulated; the status tool reads an in-memory store that empties on restart.</li>
+<li><strong>No first-aid instructions.</strong> Sanad only repeats guidance it has an official source for (gas leaks, warning alerts, numbers, the Asefni app). For medical steps it sends you to 997, whose operators guide callers.</li>
+<li>Offline rules miss Arabizi and unusual phrasing (held-out: 80%). Severity is a keyword rule, not a judgment.</li>
+<li>Region detection uses a list of about 50 city and region names; an unknown place gets 911 <em>and</em> the service number.</li>
+<li>The knowledge base has 12 sections. It cannot answer hospital numbers, response times or prices, and it abstains on them.</li>
+<li>Sources were checked on 2 December 2026. Three of the seven are newspaper reports of official statements, not the agency's own page.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Numbers come first from the national regulator's numbering table. Full list with the sections that use each: <code>/sources</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.cst.gov.sa/en/about/Numbering">CST — Numbering</a> (Communications, Space &amp; Technology Commission, official)</td>
+<td>999, 998, 997, 996, 994, 993, 911, 937, 1919, 116111</td>
+</tr>
+<tr>
+<td><a href="https://alriyadhdaily.com/article/d329f9ff43fd4bdda6f6faf6e7abd3a1">NCSO 911 report</a> (Al Riyadh Daily, SPA)</td>
+<td>911 covers Riyadh, Makkah, Madinah, Eastern Province; run by the National Center for Security Operations</td>
+</tr>
+<tr>
+<td><a href="https://stc.com.sa/content/stc/sa/en/personal/support/support-library/emergency-numbers.html">stc — Emergency numbers</a></td>
+<td>confirms the numbers; Najm 920000560</td>
+</tr>
+<tr>
+<td><a href="https://www.al-madina.com/article/931822">Civil Defense on gas leaks</a> (Al-Madina)</td>
+<td>gas leak steps; 911 vs 998 by region</td>
+</tr>
+<tr>
+<td><a href="https://gulfnews.com/world/gulf/saudi/saudi-arabia-issues-safety-instructions-for-emergency-warning-alerts-1.500708109">Civil Defense on warning alerts</a> (Gulf News)</td>
+<td>what to do when an alert arrives</td>
+</tr>
+<tr>
+<td><a href="https://www.arabnews.com/saudi-arabia/saudi-red-crescent-launches-asefni-app-to-request-emergency-service-1306831">Asefni app</a> (Arab News) and <a href="https://www.srca.org.sa/en">SRCA</a></td>
+<td>the Red Crescent app, its text option for deaf users</td>
+</tr>
+</tbody>
+</table>
+<h2 id="use-of-ai-tools">Use of AI tools</h2>
+<p>Claude (Anthropic) helped restructure the notebooks into this package, write the site and tests, and search for sources. I checked every emergency number against the CST page myself, and the evaluation cases and their labels against the sources.</p></main></body></html>

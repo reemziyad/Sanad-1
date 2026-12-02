@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sanad · سند</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><span class="mark">سند</span> Sanad</a>
+  <nav>
+    <a href="./" class="on" data-t="nav_home">المساعد</a>
+    <a href="readme.html">README</a>
+    <a href="sources.html" data-t="nav_sources">المصادر</a>
+    <button id="lang" class="ghost" type="button">English</button>
+  </nav>
+</header>
+
+
+<main class="wrap">
+  <section class="dial" aria-label="Emergency numbers">
+    <a href="tel:911" class="call primary"><b>911</b><span data-t="n911">الرقم الموحد · الرياض، مكة، المدينة، الشرقية</span></a>
+    <a href="tel:997" class="call"><b>997</b><span data-t="n997">الإسعاف — الهلال الأحمر</span></a>
+    <a href="tel:998" class="call"><b>998</b><span data-t="n998">الدفاع المدني</span></a>
+    <a href="tel:999" class="call"><b>999</b><span data-t="n999">الشرطة</span></a>
+  </section>
+
+  <section class="ask">
+    <h1 data-t="title">صف الحالة أو اسأل عن رقم طوارئ</h1>
+    <p class="lead" data-t="lead">بالعربية أو الإنجليزية. يخبرك سند بالرقم المناسب لمنطقتك، ويعرض الإرشادات الرسمية مع مصادرها.</p>
+    <form id="form">
+      <textarea id="text" rows="3" maxlength="2000" required placeholder="مثال: في تسرب غاز في المطبخ"></textarea>
+      <div class="row">
+        <div class="examples" id="examples"></div>
+        <button type="submit" id="send" data-t="send">إرسال</button>
+      </div>
+    </form>
+    <div id="out" aria-live="polite"></div>
+  </section>
+
+  <section class="status">
+    <h2 data-t="status_h">متابعة بلاغ تجريبي</h2>
+    <form id="sform" class="row">
+      <input id="sid" placeholder="EMG-0001" pattern="[Ee][Mm][Gg]-[0-9]{4}" required>
+      <button type="submit" class="ghost" data-t="check">تحقق</button>
+    </form>
+    <div id="sout"></div>
+  </section>
+</main>
+<script src="browser.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

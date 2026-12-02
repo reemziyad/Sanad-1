@@ -11,6 +11,8 @@ python evaluate.py --note "what changed"    # 47 cases, appended to runs.jsonl
 uvicorn service:app --reload                # site on http://127.0.0.1:8000
 ```
 
+**Try it without installing anything:** https://reemziyad.github.io/Sanad-1/. It is the same site on GitHub Pages, with the `sanad` package running in your browser through [Pyodide](https://pyodide.org) in offline rules mode, so the first load takes a few seconds. `python build_pages.py` rebuilds it into `docs/` after a change.
+
 | Page or endpoint | What it is |
 |---|---|
 | `/` | the assistant: describe an emergency or ask a question, in Arabic or English (RTL and LTR) |
