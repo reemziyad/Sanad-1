@@ -1,0 +1,13 @@
+[project]
+name = "sanad"
+version = "1.0.0"
+description = "Sanad (سند): a bilingual emergency-services assistant for Saudi Arabia, SDAIA Academy AE-203 project"
+requires-python = ">=3.10"
+dependencies = ["fastapi>=0.115", "uvicorn>=0.30", "pydantic>=2.7", "markdown>=3.6", "httpx>=0.27"]
+
+[project.optional-dependencies]
+model = ["openai>=1.40", "python-dotenv>=1.0"]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

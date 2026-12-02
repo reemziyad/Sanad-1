@@ -1,0 +1,58 @@
+[
+  {
+    "id": "cst",
+    "title": "Numbering — short codes allocated to government and other parties",
+    "publisher": "Communications, Space & Technology Commission (CST)",
+    "url": "https://www.cst.gov.sa/en/about/Numbering",
+    "kind": "official (.gov.sa)",
+    "checked": "2026-12-02"
+  },
+  {
+    "id": "ncso_911",
+    "title": "National Center for Security Operations handles 2.9 million calls through 911 in August 2025",
+    "publisher": "Al Riyadh Daily, reporting the Saudi Press Agency (SPA)",
+    "url": "https://alriyadhdaily.com/article/d329f9ff43fd4bdda6f6faf6e7abd3a1",
+    "kind": "news report of an official statement",
+    "checked": "2026-12-02"
+  },
+  {
+    "id": "stc",
+    "title": "Emergency numbers",
+    "publisher": "stc (Saudi Telecom Company)",
+    "url": "https://stc.com.sa/content/stc/sa/en/personal/support/support-library/emergency-numbers.html",
+    "kind": "licensed national operator",
+    "checked": "2026-12-02"
+  },
+  {
+    "id": "cd_gas",
+    "title": "الدفاع المدني يوضح الطرق السليمة للتعامل مع تسرب الغاز",
+    "publisher": "Al-Madina newspaper, reporting the General Directorate of Civil Defense",
+    "url": "https://www.al-madina.com/article/931822",
+    "kind": "news report of official guidance",
+    "checked": "2026-12-02"
+  },
+  {
+    "id": "cd_alerts",
+    "title": "Saudi Arabia issues safety instructions for emergency warning alerts",
+    "publisher": "Gulf News, reporting the General Directorate of Civil Defense",
+    "url": "https://gulfnews.com/world/gulf/saudi/saudi-arabia-issues-safety-instructions-for-emergency-warning-alerts-1.500708109",
+    "kind": "news report of official guidance",
+    "checked": "2026-12-02"
+  },
+  {
+    "id": "srca_asefni",
+    "title": "Saudi Red Crescent launches 'Asefni' app to request emergency service",
+    "publisher": "Arab News",
+    "url": "https://www.arabnews.com/saudi-arabia/saudi-red-crescent-launches-asefni-app-to-request-emergency-service-1306831",
+    "kind": "news report",
+    "checked": "2026-12-02"
+  },
+  {
+    "id": "srca",
+    "title": "Saudi Red Crescent Authority — official website",
+    "publisher": "Saudi Red Crescent Authority (SRCA)",
+    "url": "https://www.srca.org.sa/en",
+    "kind": "official",
+    "checked": "2026-12-02"
+  }
+]
